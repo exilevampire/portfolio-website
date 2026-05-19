@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique @db.VarChar(255)
+  password_hash String    @db.VarChar(255)
+  role          String    @default("admin") @db.VarChar(20)
+  created_at    DateTime  @default(now())
+
+  @@map("users")
+}
+
+model About {
+  id            Int       @id @default(autoincrement())
+  name_th       String    @db.VarChar(100)
+  name_en       String    @db.VarChar(100)
+  title_th      String    @db.VarChar(200)
+  title_en      String    @db.VarChar(200)
+  bio_th        String?   @db.Text
+  bio_en        String?   @db.Text
+  photo_url     String?   @db.VarChar(500)
+  location      String?   @db.VarChar(100)
+  email_contact String?   @db.VarChar(255)
+  github_url    String?   @db.VarChar(500)
+  linkedin_url  String?   @db.VarChar(500)
+  cv_url        String?   @db.VarChar(500)
+  is_active     Boolean   @default(true)
+  updated_at    DateTime  @updatedAt
+
+  @@map("about")
+}
+
+model Skill {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  category    String   @db.VarChar(20)
+  level       Int      @db.TinyInt
+  icon_url    String?  @db.VarChar(500)
+  sort_order  Int      @default(0)
+  is_visible  Boolean  @default(true)
+
+  @@map("skills")
+}
+
+model Project {
+  id            Int            @id @default(autoincrement())
+  title_th      String         @db.VarChar(200)
+  title_en      String         @db.VarChar(200)
+  desc_th       String?        @db.Text
+  desc_en       String?        @db.Text
+  thumbnail_url String?        @db.VarChar(500)
+  live_url      String?        @db.VarChar(500)
+  repo_url      String?        @db.VarChar(500)
+  year          Int?
+  is_featured   Boolean        @default(false)
+  status        String         @default("draft") @db.VarChar(20)
+  sort_order    Int            @default(0)
+  created_at    DateTime       @default(now())
+  tags          ProjectTag[]
+
+  @@map("projects")
+}
+
+model ProjectTag {
+  id         Int     @id @default(autoincrement())
+  project_id Int
+  tag        String  @db.VarChar(50)
+  project    Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@map("project_tags")
+}
+
+model ResumeItem {
+  id             Int     @id @default(autoincrement())
+  type           String  @db.VarChar(20)
+  title_th       String  @db.VarChar(200)
+  title_en       String  @db.VarChar(200)
+  organization   String? @db.VarChar(200)
+  period_start   Int
+  period_end     Int?
+  description_th String? @db.Text
+  description_en String? @db.Text
+  sort_order     Int     @default(0)
+
+  @@map("resume_items")
+}
+
+model ContactMessage {
+  id           Int      @id @default(autoincrement())
+  sender_name  String   @db.VarChar(100)
+  sender_email String   @db.VarChar(255)
+  project_type String?  @db.VarChar(100)
+  message      String   @db.Text
+  is_read      Boolean  @default(false)
+  created_at   DateTime @default(now())
+  ip_address   String?  @db.VarChar(45)
+
+  @@map("contact_messages")
+}
